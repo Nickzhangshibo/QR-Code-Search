@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据查询与二维码生成工具 - 产品原型图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .prototype-container {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* 窗口标题栏 */
+        .window-titlebar {
+            background-color: #e0e0e0;
+            height: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .window-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .window-controls button {
+            width: 30px;
+            height: 25px;
+            border: 1px solid #999;
+            background-color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            border-radius: 2px;
+        }
+
+        .window-controls button:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            width: 800px;
+            height: 560px;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+
+        /* 上半部分容器 */
+        .top-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* 文件夹配置区 */
+        .folder-config {
+            width: 350px;
+            height: 120px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .folder-config label {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .folder-path-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .folder-path-input {
+            flex: 1;
+            height: 30px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            padding: 0 10px;
+            font-size: 12px;
+            background-color: #f9f9f9;
+            color: #666;
+        }
+
+        .btn-select-folder {
+            width: 100px;
+            height: 30px;
+            background-color: #4A90E2;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-select-folder:hover {
+            background-color: #3a7bc8;
+        }
+
+        .btn-reload {
+            width: 100px;
+            height: 30px;
+            background-color: #E0E0E0;
+            color: #333;
+            border: none;
+            border-radius: 3px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-reload:hover {
+            background-color: #d0d0d0;
+        }
+
+        .loading-status {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        /* 查询操作区 */
+        .query-section {
+            width: 420px;
+            height: 120px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .query-section label {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .query-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .query-input {
+            flex: 1;
+            height: 30px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            padding: 0 10px;
+            font-size: 12px;
+        }
+
+        .btn-query {
+            width: 80px;
+            height: 30px;
+            background-color: #2C3E50;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-query:hover {
+            background-color: #1a252f;
+        }
+
+        /* 结果展示区 */
+        .result-section {
+            width: 100%;
+            height: 250px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        /* 二维码展示区 */
+        .qrcode-area {
+            width: 200px;
+            height: 200px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f9f9f9;
+            flex-shrink: 0;
+        }
+
+        .qrcode-placeholder {
+            width: 180px;
+            height: 180px;
+            background: 
+                linear-gradient(45deg, #ddd 25%, transparent 25%),
+                linear-gradient(-45deg, #ddd 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #ddd 75%),
+                linear-gradient(-45deg, transparent 75%, #ddd 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #999;
+            font-size: 12px;
+            border: 1px dashed #ccc;
+        }
+
+        /* 信息展示区 */
+        .info-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            min-width: 80px;
+        }
+
+        .link-input {
+            flex: 1;
+            height: 30px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            padding: 0 10px;
+            font-size: 12px;
+            background-color: #F5F5F5;
+            color: #666;
+        }
+
+        .btn-copy {
+            width: 60px;
+            height: 24px;
+            background-color: #ddd;
+            color: #333;
+            border: none;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-copy:hover {
+            background-color: #ccc;
+        }
+
+        .info-text {
+            font-size: 14px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .status-unused {
+            color: #888;
+        }
+
+        .status-used {
+            color: #27AE60;
+        }
+
+        .time-text {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .btn-confirm {
+            width: 120px;
+            height: 35px;
+            background-color: #27AE60;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .btn-confirm:hover {
+            background-color: #1e8449;
+        }
+
+        .btn-confirm:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 历史记录区 */
+        .history-section {
+            width: 100%;
+            height: 180px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .btn-clear {
+            width: 80px;
+            height: 25px;
+            background-color: #E74C3C;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-clear:hover {
+            background-color: #c0392b;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .history-table thead {
+            background-color: #F5F5F5;
+        }
+
+        .history-table th {
+            padding: 8px;
+            text-align: left;
+            border: 1px solid #ddd;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .history-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            color: #666;
+        }
+
+        .btn-action {
+            padding: 3px 8px;
+            border: none;
+            border-radius: 2px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-requery {
+            background-color: #4A90E2;
+            color: white;
+        }
+
+        .btn-requery:hover {
+            background-color: #3a7bc8;
+        }
+
+        .btn-delete {
+            background-color: #E74C3C;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+
+        /* 说明文字 */
+        .prototype-note {
+            text-align: center;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-top: 2px solid #ffc107;
+            color: #856404;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="prototype-container">
+        <!-- 窗口标题栏 -->
+        <div class="window-titlebar">
+            <div class="window-title">数据查询与二维码生成工具 V1.0</div>
+            <div class="window-controls">
+                <button title="最小化">─</button>
+                <button title="最大化">□</button>
+                <button title="关闭">✕</button>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 上半部分：文件夹配置 + 查询操作 -->
+            <div class="top-section">
+                <!-- 文件夹配置区 -->
+                <div class="folder-config">
+                    <label>数据文件夹：</label>
+                    <div class="folder-path-group">
+                        <input type="text" class="folder-path-input" value="C:\Users\Documents\Data" readonly>
+                        <button class="btn-select-folder">选择文件夹</button>
+                    </div>
+                    <button class="btn-reload">重新加载</button>
+                    <div class="loading-status">已加载：158 个数据文件（CSV/XLSX/XLS），234,567 条数据</div>
+                </div>
+
+                <!-- 查询操作区 -->
+                <div class="query-section">
+                    <label>指定数字查询：</label>
+                    <div class="query-input-group">
+                        <input type="text" class="query-input" placeholder="请输入指定数字（支持数字/字母，区分大小写）">
+                        <button class="btn-query">查询</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 结果展示区 -->
+            <div class="result-section">
+                <!-- 二维码展示区 -->
+                <div class="qrcode-area">
+                    <div class="qrcode-placeholder">二维码显示区域</div>
+                </div>
+
+                <!-- 信息展示区 -->
+                <div class="info-area">
+                    <div class="info-row">
+                        <span class="info-label">关联链接：</span>
+                        <input type="text" class="link-input" value="https://example.com/data/12345678" readonly>
+                        <button class="btn-copy">复制</button>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">查询次数：</span>
+                        <span class="info-text">第 3 次查询</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">核销状态：</span>
+                        <span class="info-text status-unused">未核销</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">核销时间：</span>
+                        <span class="time-text">--</span>
+                    </div>
+
+                    <div class="info-row">
+                        <button class="btn-confirm">确认核销</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史记录区 -->
+            <div class="history-section">
+                <div class="history-header">
+                    <div class="history-title">查询历史（最近 100 条）</div>
+                    <button class="btn-clear">清空记录</button>
+                </div>
+
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th width="18%">查询时间</th>
+                            <th width="15%">指定数字</th>
+                            <th width="35%">查询结果</th>
+                            <th width="12%">核销状态</th>
+                            <th width="20%">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-11-07 14:23:15</td>
+                            <td>ABC12345</td>
+                            <td>https://example.com/data/12345678</td>
+                            <td>未核销</td>
+                            <td>
+                                <button class="btn-action btn-requery">重新查询</button>
+                                <button class="btn-action btn-delete">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2025-11-07 14:20:08</td>
+                            <td>XYZ98765</td>
+                            <td>https://example.com/data/98765432</td>
+                            <td style="color: #27AE60;">已核销</td>
+                            <td>
+                                <button class="btn-action btn-requery">重新查询</button>
+                                <button class="btn-action btn-delete">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2025-11-07 14:15:42</td>
+                            <td>DEF55555</td>
+                            <td>未查询到数据</td>
+                            <td>--</td>
+                            <td>
+                                <button class="btn-action btn-requery">重新查询</button>
+                                <button class="btn-action btn-delete">删除</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 说明 -->
+        <div class="prototype-note">
+            📌 此为产品原型图（静态展示），用于开发参考。实际功能需要在开发阶段实现。
+        </div>
+    </div>
+</body>
+</html>
